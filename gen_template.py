@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 import traceback
 from pathlib import Path
@@ -78,8 +79,11 @@ def main():
     ign['passwd'] = target_ignition['passwd'].copy()
 
     if args.password:
-        # Todo: Fix this mess
-        ign['passwd']['users'][0]['passwordHash'] = "$6$3MzVUzfze39iTTNU$ap5btMSiVQMQUbA7ObXMfv9Rdd6947FwphLLTMJuiyZUqDAoCeUOgdbkPZPq0h.1EM2I3ceKBOGC.dnACfZHs."
+        password_hash = subprocess.check_output(
+            ['mkpasswd', '--method=sha-512', args.password],
+            text=True
+        ).strip()
+        ign['passwd']['users'][0]['passwordHash'] = password_hash
 
     add_files(ign, LIVE_CONTENT_DIR)
     add_files(ign, COMMON_CONTENT_DIR)
